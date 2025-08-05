@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Next Chapter Unlock - Move On Game</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            color: #fff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+        
+        .game-container {
+            width: 90%;
+            max-width: 800px;
+            background: rgba(0, 0, 0, 0.7);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 0 30px rgba(0, 200, 255, 0.3);
+            position: relative;
+        }
+        
+        .game-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding: 10px;
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 10px;
+        }
+        
+        .level-info {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #00ffcc;
+        }
+        
+        .timer {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #ff5555;
+            display: flex;
+            align-items: center;
+        }
+        
+        .timer-icon {
+            margin-right: 8px;
+            font-size: 1.8rem;
+        }
+        
+        .game-area {
+            position: relative;
+            width: 100%;
+            height: 500px;
+            background: #0f3460;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+        
+        .maze {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            display: grid;
+            grid-template-columns: repeat(10, 1fr);
+            grid-template-rows: repeat(10, 1fr);
+        }
+        
+        .cell {
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            position: relative;
+        }
+        
+        .wall {
+            background: #2d4263;
+            box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.5);
+        }
+        
+        .path {
+            background: #1a1a2e;
+        }
+        
+        .player {
+            position: absolute;
+            width: 80%;
+            height: 80%;
+            background: radial-gradient(circle, #00ffcc, #00ccaa);
+            border-radius: 50%;
+            top: 10%;
+            left: 10%;
+            z-index: 10;
+            box-shadow: 0 0 15px #00ffcc;
+            transition: all 0.2s ease;
+        }
+        
+        .door {
+            position: absolute;
+            width: 80%;
+            height: 80%;
+            background: linear-gradient(45deg, #ff5555, #aa3333);
+            top: 10%;
+            left: 10%;
+            border-radius: 5px;
+            z-index: 5;
+            box-shadow: 0 0 10px rgba(255, 85, 85, 0.7);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: bold;
+            color: white;
+        }
+        
+        .ex {
+            position: absolute;
+            width: 80%;
+            height: 80%;
+            background: radial-gradient(circle, #ff5555, #cc3333);
+            top: 10%;
+            left: 10%;
+            border-radius: 50%;
+            z-index: 8;
+            box-shadow: 0 0 15px #ff5555;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: bold;
+            color: white;
+            animation: pulse 1.5s infinite;
+        }
+        
+        .third-party {
+            position: absolute;
+            width: 80%;
+            height: 80%;
+            background: radial-gradient(circle, #ffaa00, #cc7700);
+            top: 10%;
+            left: 10%;
+            border-radius: 50%;
+            z-index: 8;
+            box-shadow: 0 0 15px #ffaa00;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: bold;
+            color: white;
+            animation: pulse 1.5s infinite;
+        }
+        
+        .key {
+            position: absolute;
+            width: 60%;
+            height: 60%;
+            background: radial-gradient(circle, #ffdd00, #ccaa00);
+            top: 20%;
+            left: 20%;
+            border-radius: 50%;
+            z-index: 7;
+            box-shadow: 0 0 10px #ffdd00;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: bold;
+            color: #333;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+        
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .btn {
+            padding: 10px 20px;
+            background: linear-gradient(45deg, #00a8cc, #007799);
+            border: none;
+            border-radius: 5px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .btn:hover {
+            background: linear-gradient(45deg, #00ccff, #0099cc);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 10px rgba(0, 168, 204, 0.3);
+        }
+        
+        .message-box {
+            background: rgba(0, 0, 0, 0.7);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+            min-height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            font-size: 1.1rem;
+            line-height: 1.5;
+        }
+        
+        .game-over {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            border-radius: 10px;
+        }
+        
+        .game-over h2 {
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+            color: #ff5555;
+        }
+        
+        .game-over p {
+            font-size: 1.2rem;
+            margin-bottom: 30px;
+            text-align: center;
+            max-width: 80%;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .sound-toggle {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(0, 0, 0, 0.5);
+            border: none;
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.2rem;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 5px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+        
+        .progress {
+            height: 100%;
+            background: linear-gradient(90deg, #00ffcc, #00ccaa);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <button class="sound-toggle" id="soundToggle">🔊</button>
+        
+        <div class="game-header">
+            <div class="level-info">Level: <span id="currentLevel">1</span> / 100</div>
+            <div class="timer">
+                <span class="timer-icon">⏱️</span>
+                <span id="timeLeft">60</span>s
+            </div>
+        </div>
+        
+        <div class="progress-bar">
+            <div class="progress" id="progressBar"></div>
+        </div>
+        
+        <div class="message-box" id="messageBox">
+            Welcome to Next Chapter Unlock! Navigate the maze, collect keys, and unlock doors to move on from your ex. Avoid the third parties!
+        </div>
+        
+        <div class="game-area" id="gameArea">
+            <div class="maze" id="maze"></div>
+            <div class="game-over hidden" id="gameOver">
+                <h2>GAME OVER</h2>
+                <p>Time's up! You couldn't move on from your ex. Third parties caught you!</p>
+                <button class="btn" id="restartBtn">Try Again</button>
+            </div>
+        </div>
+        
+        <div class="controls">
+            <button class="btn" id="upBtn">↑</button>
+            <button class="btn" id="leftBtn">←</button>
+            <button class="btn" id="downBtn">↓</button>
+            <button class="btn" id="rightBtn">→</button>
+        </div>
+    </div>
+
+    <script>
+        // Game state
+        let gameState = {
+            level: 1,
+            timeLeft: 60,
+            playerPos: { x: 0, y: 0 },
+            keysCollected: 0,
+            doorsUnlocked: 0,
+            gameActive: true,
+            soundEnabled: true,
+            maze: [],
+            enemies: [],
+            doors: [],
+            keys: []
+        };
+
+        // DOM elements
+        const mazeElement = document.getElementById('maze');
+        const messageBox = document.getElementById('messageBox');
+        const timeLeftElement = document.getElementById('timeLeft');
+        const currentLevelElement = document.getElementById('currentLevel');
+        const gameOverElement = document.getElementById('gameOver');
+        const restartBtn = document.getElementById('restartBtn');
+        const progressBar = document.getElementById('progressBar');
+        const soundToggle = document.getElementById('soundToggle');
+        
+        // Control buttons
+        const upBtn = document.getElementById('upBtn');
+        const downBtn = document.getElementById('downBtn');
+        const leftBtn = document.getElementById('leftBtn');
+        const rightBtn = document.getElementById('rightBtn');
+
+        // Sound effects
+        const sounds = {
+            move: createOscillator(200, 0.1, 'sine'),
+            key: createOscillator(523.25, 0.3, 'triangle'),
+            door: createOscillator(130.81, 0.5, 'sawtooth'),
+            enemy: createOscillator(100, 0.5, 'square'),
+            levelUp: createOscillator(523.25, 0.5, 'sine'),
+            gameOver: createOscillator(110, 1, 'sawtooth')
+        };
+
+        // Create simple sound effects using Web Audio API
+        function createOscillator(freq, duration, type) {
+            return function() {
+                if (!gameState.soundEnabled) return;
+                
+                const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                const oscillator = audioCtx.createOscillator();
+                const gainNode = audioCtx.createGain();
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(audioCtx.destination);
+                
+                oscillator.type = type;
+                oscillator.frequency.value = freq;
+                
+                gainNode.gain.setValueAtTime(0.3, audioCtx.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+                
+                oscillator.start(audioCtx.currentTime);
+                oscillator.stop(audioCtx.currentTime + duration);
+            };
+        }
+
+        // Text-to-speech for AI voice
+        function speak(text) {
+            if (!gameState.soundEnabled) return;
+            
+            if ('speechSynthesis' in window) {
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.rate = 1.0;
+                utterance.pitch = 1.0;
+                utterance.volume = 0.8;
+                speechSynthesis.speak(utterance);
+            }
+        }
+
+        // Initialize game
+        function initGame() {
+            gameState.level = 1;
+            gameState.timeLeft = 60;
+            gameState.gameActive = true;
+            gameState.keysCollected = 0;
+            gameState.doorsUnlocked = 0;
+            
+            updateUI();
+            generateLevel();
+            startTimer();
+            
+            speak("Welcome to Next Chapter Unlock! Move on from your ex and unlock the next chapter of your life.");
+        }
+
+        // Generate level based on current level number
+        function generateLevel() {
+            // Clear previous maze
+            mazeElement.innerHTML = '';
+            gameState.maze = [];
+            gameState.enemies = [];
+            gameState.doors = [];
+            gameState.keys = [];
+            
+            // Set maze size based on level
+            const mazeSize = Math.min(10 + Math.floor(gameState.level / 10), 15);
+            mazeElement.style.gridTemplateColumns = `repeat(${mazeSize}, 1fr)`;
+            mazeElement.style.gridTemplateRows = `repeat(${mazeSize}, 1fr)`;
+            
+            // Create maze structure
+            for (let y = 0; y < mazeSize; y++) {
+                const row = [];
+                for (let x = 0; x < mazeSize; x++) {
+                    const cell = document.createElement('div');
+                    cell.className = 'cell';
+                    cell.dataset.x = x;
+                    cell.dataset.y = y;
+                    
+                    // Create walls around the border and some random walls
+                    if (x === 0 || y === 0 || x === mazeSize - 1 || y === mazeSize - 1 || 
+                        (x > 1 && y > 1 && x < mazeSize - 2 && y < mazeSize - 2 && Math.random() > 0.7)) {
+                        cell.classList.add('wall');
+                        row.push(1); // 1 represents a wall
+                    } else {
+                        cell.classList.add('path');
+                        row.push(0); // 0 represents a path
+                    }
+                    
+                    mazeElement.appendChild(cell);
+                }
+                gameState.maze.push(row);
+            }
+            
+            // Set player starting position
+            gameState.playerPos = { x: 1, y: 1 };
+            updatePlayerPosition();
+            
+            // Add doors, keys, and enemies based on level
+            const numDoors = Math.min(1 + Math.floor(gameState.level / 5), 5);
+            const numKeys = numDoors;
+            const numEnemies = Math.min(1 + Math.floor(gameState.level / 3), 8);
+            
+            // Add doors
+            for (let i = 0; i < numDoors; i++) {
+                let doorPos;
+                do {
+                    doorPos = {
+                        x: Math.floor(Math.random() * (mazeSize - 2)) + 1,
+                        y: Math.floor(Math.random() * (mazeSize - 2)) + 1
+                    };
+                } while (gameState.maze[doorPos.y][doorPos.x] === 1 || 
+                         (doorPos.x === gameState.playerPos.x && doorPos.y === gameState.playerPos.y));
+                
+                gameState.doors.push(doorPos);
+                const doorElement = document.createElement('div');
+                doorElement.className = 'door';
+                doorElement.textContent = '🚪';
+                doorElement.style.left = `${doorPos.x * 100 / mazeSize}%`;
+                doorElement.style.top = `${doorPos.y * 100 / mazeSize}%`;
+                doorElement.style.width = `${100 / mazeSize}%`;
+                doorElement.style.height = `${100 / mazeSize}%`;
+                mazeElement.appendChild(doorElement);
+            }
+            
+            // Add keys
+            for (let i = 0; i < numKeys; i++) {
+                let keyPos;
+                do {
+                    keyPos = {
+                        x: Math.floor(Math.random() * (mazeSize - 2)) + 1,
+                        y: Math.floor(Math.random() * (mazeSize - 2)) + 1
+                    };
+                } while (gameState.maze[keyPos.y][keyPos.x] === 1 || 
+                         (keyPos.x === gameState.playerPos.x && keyPos.y === gameState.playerPos.y) ||
+                         gameState.doors.some(door => door.x === keyPos.x && door.y === keyPos.y));
+                
+                gameState.keys.push(keyPos);
+                const keyElement = document.createElement('div');
+                keyElement.className = 'key';
+                keyElement.textContent = '🔑';
+                keyElement.style.left = `${keyPos.x * 100 / mazeSize}%`;
+                keyElement.style.top = `${keyPos.y * 100 / mazeSize}%`;
+                keyElement.style.width = `${100 / mazeSize}%`;
+                keyElement.style.height = `${100 / mazeSize}%`;
+                mazeElement.appendChild(keyElement);
+            }
+            
+            // Add enemies (ex and third parties)
+            for (let i = 0; i < numEnemies; i++) {
+                let enemyPos;
+                do {
+                    enemyPos = {
+                        x: Math.floor(Math.random() * (mazeSize - 2)) + 1,
+                        y: Math.floor(Math.random() * (mazeSize - 2)) + 1
+                    };
+                } while (gameState.maze[enemyPos.y][enemyPos.x] === 1 || 
+                         (enemyPos.x === gameState.playerPos.x && enemyPos.y === gameState.playerPos.y) ||
+                         gameState.doors.some(door => door.x === enemyPos.x && door.y === enemyPos.y) ||
+                         gameState.keys.some(key => key.x === enemyPos.x && key.y === enemyPos.y));
+                
+                const isEx = i < Math.ceil(numEnemies / 2);
+                gameState.enemies.push({
+                    position: enemyPos,
+                    type: isEx ? 'ex' : 'third-party',
+                    element: null
+                });
+                
+                const enemyElement = document.createElement('div');
+                enemyElement.className = isEx ? 'ex' : 'third-party';
+                enemyElement.textContent = isEx ? 'EX' : '3RD';
+                enemyElement.style.left = `${enemyPos.x * 100 / mazeSize}%`;
+                enemyElement.style.top = `${enemyPos.y * 100 / mazeSize}%`;
+                enemyElement.style.width = `${100 / mazeSize}%`;
+                enemyElement.style.height = `${100 / mazeSize}%`;
+                mazeElement.appendChild(enemyElement);
+                
+                gameState.enemies[i].element = enemyElement;
+            }
+            
+            // Update progress bar
+            updateProgressBar();
+            
+            // Set level message
+            if (gameState.level === 1) {
+                messageBox.textContent = "Level 1: Collect keys to unlock doors and avoid your ex!";
+            } else if (gameState.level % 10 === 0) {
+                messageBox.textContent = `Level ${gameState.level}: Major milestone! More challenges await!`;
+            } else {
+                messageBox.textContent = `Level ${gameState.level}: Keep moving forward! Don't let your past hold you back!`;
+            }
+            
+            speak(messageBox.textContent);
+        }
+
+        // Update player position on the screen
+        function updatePlayerPosition() {
+            const player = document.querySelector('.player');
+            if (!player) {
+                const newPlayer = document.createElement('div');
+                newPlayer.className = 'player';
+                mazeElement.appendChild(newPlayer);
+            }
+            
+            const mazeSize = gameState.maze.length;
+            const playerElement = document.querySelector('.player');
+            playerElement.style.left = `${gameState.playerPos.x * 100 / mazeSize}%`;
+            playerElement.style.top = `${gameState.playerPos.y * 100 / mazeSize}%`;
+            playerElement.style.width = `${100 / mazeSize}%`;
+            playerElement.style.height = `${100 / mazeSize}%`;
+        }
+
+        // Move player
+        function movePlayer(dx, dy) {
+            if (!gameState.gameActive) return;
+            
+            const newX = gameState.playerPos.x + dx;
+            const newY = gameState.playerPos.y + dy;
+            const mazeSize = gameState.maze.length;
+            
+            // Check if the move is valid (within bounds and not a wall)
+            if (newX >= 0 && newX < mazeSize && newY >= 0 && newY < mazeSize && 
+                gameState.maze[newY][newX] === 0) {
+                
+                gameState.playerPos.x = newX;
+                gameState.playerPos.y = newY;
+                updatePlayerPosition();
+                sounds.move();
+                
+                // Check for key collection
+                const keyIndex = gameState.keys.findIndex(key => key.x === newX && key.y === newY);
+                if (keyIndex !== -1) {
+                    gameState.keys.splice(keyIndex, 1);
+                    gameState.keysCollected++;
+                    sounds.key();
+                    messageBox.textContent = "Key collected! Find the door to unlock it!";
+                    speak("Key collected! Find the door to unlock it!");
+                    updateProgressBar();
+                    
+                    // Remove key from screen
+                    const keyElements = document.querySelectorAll('.key');
+                    if (keyElements[keyIndex]) {
+                        keyElements[keyIndex].remove();
+                    }
+                }
+                
+                // Check for door unlocking
+                const doorIndex = gameState.doors.findIndex(door => door.x === newX && door.y === newY);
+                if (doorIndex !== -1 && gameState.keysCollected > 0) {
+                    gameState.doors.splice(doorIndex, 1);
+                    gameState.keysCollected--;
+                    gameState.doorsUnlocked++;
+                    sounds.door();
+                    messageBox.textContent = "Door unlocked! You're one step closer to moving on!";
+                    speak("Door unlocked! You're one step closer to moving on!");
+                    updateProgressBar();
+                    
+                    // Remove door from screen
+                    const doorElements = document.querySelectorAll('.door');
+                    if (doorElements[doorIndex]) {
+                        doorElements[doorIndex].remove();
+                    }
+                    
+                    // Check if all doors are unlocked
+                    if (gameState.doors.length === 0) {
+                        levelComplete();
+                    }
+                }
+                
+                // Check for enemy collision
+                const enemyCollision = gameState.enemies.some(enemy => 
+                    enemy.position.x === newX && enemy.position.y === newY
+                );
+                
+                if (enemyCollision) {
+                    gameOver();
+                    return;
+                }
+                
+                // Move enemies
+                moveEnemies();
+            }
+        }
+
+        // Move enemies (simple AI)
+        function moveEnemies() {
+            const mazeSize = gameState.maze.length;
+            
+            gameState.enemies.forEach(enemy => {
+                // Simple AI: move towards player with some randomness
+                const dx = gameState.playerPos.x - enemy.position.x;
+                const dy = gameState.playerPos.y - enemy.position.y;
+                
+                let moveX = 0;
+                let moveY = 0;
+                
+                // 70% chance to move towards player, 30% random
+                if (Math.random() < 0.7) {
+                    if (Math.abs(dx) > Math.abs(dy)) {
+                        moveX = dx > 0 ? 1 : -1;
+                    } else {
+                        moveY = dy > 0 ? 1 : -1;
+                    }
+                } else {
+                    // Random movement
+                    const direction = Math.floor(Math.random() * 4);
+                    if (direction === 0) moveX = 1;
+                    else if (direction === 1) moveX = -1;
+                    else if (direction === 2) moveY = 1;
+                    else if (direction === 3) moveY = -1;
+                }
+                
+                const newX = enemy.position.x + moveX;
+                const newY = enemy.position.y + moveY;
+                
+                // Check if the move is valid
+                if (newX >= 0 && newX < mazeSize && newY >= 0 && newY < mazeSize && 
+                    gameState.maze[newY][newX] === 0) {
+                    
+                    enemy.position.x = newX;
+                    enemy.position.y = newY;
+                    
+                    // Update enemy position on screen
+                    enemy.element.style.left = `${newX * 100 / mazeSize}%`;
+                    enemy.element.style.top = `${newY * 100 / mazeSize}%`;
+                    
+                    // Check for collision with player
+                    if (newX === gameState.playerPos.x && newY === gameState.playerPos.y) {
+                        gameOver();
+                    }
+                }
+            });
+        }
+
+        // Level complete
+        function levelComplete() {
+            gameState.level++;
+            sounds.levelUp();
+            
+            if (gameState.level > 100) {
+                // Game completed
+                gameState.gameActive = false;
+                messageBox.textContent = "Congratulations! You've completed all 100 levels and successfully moved on!";
+                speak("Congratulations! You've completed all 100 levels and successfully moved on from your ex!");
+                
+                const gameOverDiv = document.getElementById('gameOver');
+                gameOverDiv.querySelector('h2').textContent = "YOU WIN!";
+                gameOverDiv.querySelector('p').textContent = "You've successfully moved on and unlocked the next chapter of your life!";
+                gameOverDiv.classList.remove('hidden');
+            } else {
+                // Next level
+                gameState.timeLeft = 60 + Math.floor(gameState.level / 5) * 10; // More time for higher levels
+                updateUI();
+                generateLevel();
+                
+                messageBox.textContent = `Level ${gameState.level} unlocked! Keep moving forward!`;
+                speak(`Level ${gameState.level} unlocked! Keep moving forward!`);
+            }
+        }
+
+        // Game over
+        function gameOver() {
+            gameState.gameActive = false;
+            sounds.gameOver();
+            
+            messageBox.textContent = "Game Over! Your ex and third parties caught you! You couldn't move on!";
+            speak("Game Over! Your ex and third parties caught you! You couldn't move on!");
+            
+            gameOverElement.classList.remove('hidden');
+        }
+
+        // Update UI elements
+        function updateUI() {
+            timeLeftElement.textContent = gameState.timeLeft;
+            currentLevelElement.textContent = gameState.level;
+        }
+
+        // Update progress bar
+        function updateProgressBar() {
+            const totalDoors = gameState.doors.length + gameState.doorsUnlocked;
+            const progress = totalDoors > 0 ? (gameState.doorsUnlocked / totalDoors) * 100 : 0;
+            progressBar.style.width = `${progress}%`;
+        }
+
+        // Timer countdown
+        function startTimer() {
+            const timerInterval = setInterval(() => {
+                if (!gameState.gameActive) {
+                    clearInterval(timerInterval);
+                    return;
+                }
+                
+                gameState.timeLeft--;
+                updateUI();
+                
+                if (gameState.timeLeft <= 10) {
+                    timeLeftElement.style.color = '#ff0000';
+                    if (gameState.timeLeft <= 5) {
+                        speak(`Hurry up! Only ${gameState.timeLeft} seconds left!`);
+                    }
+                }
+                
+                if (gameState.timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    gameOver();
+                }
+            }, 1000);
+        }
+
+        // Event listeners for controls
+        upBtn.addEventListener('click', () => movePlayer(0, -1));
+        downBtn.addEventListener('click', () => movePlayer(0, 1));
+        leftBtn.addEventListener('click', () => movePlayer(-1, 0));
+        rightBtn.addEventListener('click', () => movePlayer(1, 0));
+
+        // Keyboard controls
+        document.addEventListener('keydown', (e) => {
+            if (!gameState.gameActive) return;
+            
+            switch(e.key) {
+                case 'ArrowUp':
+                case 'w':
+                case 'W':
+                    movePlayer(0, -1);
+                    break;
+                case 'ArrowDown':
+                case 's':
+                case 'S':
+                    movePlayer(0, 1);
+                    break;
+                case 'ArrowLeft':
+                case 'a':
+                case 'A':
+                    movePlayer(-1, 0);
+                    break;
+                case 'ArrowRight':
+                case 'd':
+                case 'D':
+                    movePlayer(1, 0);
+                    break;
+            }
+        });
+
+        // Restart button
+        restartBtn.addEventListener('click', () => {
+            gameOverElement.classList.add('hidden');
+            initGame();
+        });
+
+        // Sound toggle
+        soundToggle.addEventListener('click', () => {
+            gameState.soundEnabled = !gameState.soundEnabled;
+            soundToggle.textContent = gameState.soundEnabled ? '🔊' : '🔇';
+        });
+
+        // Initialize the game when the page loads
+        window.addEventListener('load', initGame);
+    </script>
+</body>
+</html>
